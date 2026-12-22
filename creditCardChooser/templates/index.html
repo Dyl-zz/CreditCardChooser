@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WhichCard</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+    </style>
+</head>
+<body>
+    <h1>WhichCard</h1>
+    <p>Pick what you're buying and see which card to use.</p>
+
+    <form method="POST">
+        <label>Category:</label>
+        <select name="category">
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if c.id == picked %}selected{% endif %}>{{ c.category_name }}</option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <label>Amount ($):</label>
+        <input type="text" name="spend" value="{{ spend }}">
+        <br><br>
+        <button type="submit">Go</button>
+    </form>
+
+    {% if results is not none %}
+        {% if results %}
+        <table>
+            <tr>
+                <th>Card</th>
+                <th>Issuer</th>
+                <th>Rate</th>
+                <th>Rewards</th>
+            </tr>
+            {% for r in results %}
+            <tr>
+                <td>{{ r.card_name }}</td>
+                <td>{{ r.issuer }}</td>
+                <td>{{ r.rate }}</td>
+                <td>{{ r.rewards }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>No cards found.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>
