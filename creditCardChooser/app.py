@@ -27,12 +27,15 @@ def best_cards(category_id, spend):
     conn = get_db()
     rows = conn.execute(
         """
-        SELECT cards.card_name, cards.issuer, cards.point_value_cents, reward_rules.rate_bps
-        FROM reward_rules 
-        JOIN cards ON cards.id = reward_rules.card_id
-        WHERE reward_rules.category_id = ?
-        ORDER BY reward_rules.rate_bps DESC
-        """, (category_id,),
+        SELECT cards.card_name, cards.issuer, cards.point_value_cents,
+               COALESCE(reward_rules.rate_bps, cards.base_rate_bps) AS rate_bps
+        FROM cards
+        LEFT JOIN reward_rules
+               ON reward_rules.card_id = cards.id
+              AND reward_rules.category_id = ?
+        ORDER BY COALESCE(reward_rules.rate_bps, cards.base_rate_bps) * cards.point_value_cents DESC
+        """,
+        (category_id,),
     ).fetchall()
     conn.close()
 

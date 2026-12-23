@@ -4,6 +4,7 @@ CREATE TABLE cards (
     issuer             TEXT NOT NULL,
     annual_fee_cents   INTEGER NOT NULL DEFAULT 0,
     point_value_cents  REAL NOT NULL DEFAULT 1.0
+    base_rate_bps      INTEGER NOT NULL DEFAULT 100
 );
 CREATE TABLE categories (       -- makes ONE table, named table_name
     id                 INTEGER PRIMARY KEY,
@@ -16,4 +17,9 @@ CREATE TABLE reward_rules (
     category_id  INTEGER NOT NULL REFERENCES categories(id),
     rate_bps     INTEGER NOT NULL,
     UNIQUE (card_id, category_id)
+);
+
+CREATE TABLE category_aliases (
+    alias_text   TEXT PRIMARY KEY,
+    category_id  INTEGER NOT NULL REFERENCES categories(id)
 );
